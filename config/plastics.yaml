@@ -1,0 +1,1443 @@
+# Bambu Studio 参数推荐规则库
+# 数据来源：Bambu Studio 官方默认值 + 社区经验值
+# 每个材料 x 优化目标定义一组基准参数
+# 运行时根据模型特征微调
+
+plastics:
+
+  # ============================================================
+  # PLA - 聚乳酸（最常用, 新手友好）
+  # ============================================================
+  PLA:
+    quality:
+      description: "打印质量优先 - 表面光滑、细节清晰"
+      params:
+        layer_height:
+          base: 0.12
+          unit: "mm"
+          range: [0.08, 0.20]
+          note: "细层高保证表面光滑，但会显著增加打印时间"
+        line_width:
+          base: 0.42
+          unit: "mm"
+          range: [0.38, 0.50]
+          note: "略宽于喷嘴直径，改善层间粘合"
+        wall_loops:
+          base: 3
+          unit: "层"
+          range: [2, 5]
+          note: "3层外壳平衡表面质量与时间"
+        sparse_infill_density:
+          base: 15
+          unit: "%"
+          range: [10, 30]
+          note: "低密度填充减少内部重量，主要保证表面"
+        top_shell_layers:
+          base: 5
+          unit: "层"
+          range: [3, 7]
+          note: "5层顶壳保证表面光滑无凹陷"
+        bottom_shell_layers:
+          base: 4
+          unit: "层"
+          range: [3, 6]
+          note: "4层底壳保证底面平整"
+        sparse_infill_pattern:
+          base: "gyroid"
+          note: "gyroid 填充在各方向均匀支撑，表面效果最佳"
+        outer_wall_speed:
+          base: 120
+          unit: "mm/s"
+          range: [80, 200]
+          note: "外壁放缓至120mm/s保证表面质量"
+        inner_wall_speed:
+          base: 250
+          unit: "mm/s"
+          range: [200, 350]
+          note: "内壁适中速度"
+        sparse_infill_speed:
+          base: 200
+          unit: "mm/s"
+          range: [150, 300]
+          note: "填充速度适中"
+        top_surface_speed:
+          base: 150
+          unit: "mm/s"
+          range: [100, 200]
+          note: "顶面降速保证顶层光滑"
+        travel_speed:
+          base: 400
+          unit: "mm/s"
+          range: [300, 500]
+          note: "适中空移速度"
+        initial_layer_speed:
+          base: 30
+          unit: "mm/s"
+          range: [20, 50]
+          note: "首层慢速保证附着力"
+        bridge_speed:
+          base: 30
+          unit: "mm/s"
+          range: [20, 50]
+          note: "桥接慢速防止下垂"
+        default_acceleration:
+          base: 5000
+          unit: "mm/s²"
+          range: [3000, 10000]
+          note: "较低加速度减少振动，提升表面质量"
+        support_type:
+          base: "normal"
+          note: "normal 支撑接触面更精细"
+        nozzle_temperature:
+          base: 215
+          unit: "°C"
+          range: [210, 230]
+          note: "PLA 标准喷嘴温度"
+        bed_temperature:
+          base: 55
+          unit: "°C"
+          range: [50, 60]
+          note: "PLA 标准热床温度"
+        support:
+          enabled: "auto"
+          threshold_angle: 50
+          unit: "度"
+          note: "超过50度悬垂开启支撑，保证悬垂面质量"
+
+    speed:
+      description: "打印速度优先 - 最快出件"
+      params:
+        layer_height:
+          base: 0.28
+          unit: "mm"
+          range: [0.24, 0.32]
+          note: "粗层高大幅减少打印层数，提速明显"
+        line_width:
+          base: 0.50
+          unit: "mm"
+          range: [0.45, 0.55]
+          note: "宽线宽减少走线次数，提升速度"
+        wall_loops:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "最少墙层数，节省时间"
+        sparse_infill_density:
+          base: 10
+          unit: "%"
+          range: [5, 15]
+          note: "最低有效填充，保持结构基本完整"
+        top_shell_layers:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "最少顶壳层数提速"
+        bottom_shell_layers:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "最少底壳层数提速"
+        sparse_infill_pattern:
+          base: "grid"
+          note: "grid 填充打印最快"
+        outer_wall_speed:
+          base: 250
+          unit: "mm/s"
+          range: [200, 350]
+          note: "外壁高速减少打印时间"
+        inner_wall_speed:
+          base: 400
+          unit: "mm/s"
+          range: [300, 500]
+          note: "内壁高速"
+        sparse_infill_speed:
+          base: 350
+          unit: "mm/s"
+          range: [300, 450]
+          note: "填充高速"
+        top_surface_speed:
+          base: 250
+          unit: "mm/s"
+          range: [200, 300]
+          note: "顶面稍降速但保持较快"
+        travel_speed:
+          base: 600
+          unit: "mm/s"
+          range: [500, 700]
+          note: "高速空移减少非打印时间"
+        initial_layer_speed:
+          base: 50
+          unit: "mm/s"
+          range: [40, 60]
+          note: "首层稍快，PLA附着力好"
+        bridge_speed:
+          base: 60
+          unit: "mm/s"
+          range: [40, 80]
+          note: "桥接略快"
+        default_acceleration:
+          base: 20000
+          unit: "mm/s²"
+          range: [15000, 30000]
+          note: "高加速度极致提速"
+        support_type:
+          base: "tree"
+          note: "tree 支撑打印速度快、省料"
+        nozzle_temperature:
+          base: 225
+          unit: "°C"
+          range: [220, 235]
+          note: "略高温度改善PLA流动性，支持高速"
+        bed_temperature:
+          base: 55
+          unit: "°C"
+          range: [50, 60]
+          note: "PLA 标准热床温度"
+        support:
+          enabled: "auto"
+          threshold_angle: 60
+          unit: "度"
+          note: "放宽支撑阈值，减少不必要的支撑打印"
+
+    strength:
+      description: "强度优先 - 承重/结构件"
+      params:
+        layer_height:
+          base: 0.16
+          unit: "mm"
+          range: [0.12, 0.20]
+          note: "0.16mm 在强度与速度间取得良好平衡"
+        line_width:
+          base: 0.45
+          unit: "mm"
+          range: [0.40, 0.50]
+          note: "宽线宽增加层间接触面积，提升抗拉强度"
+        wall_loops:
+          base: 4
+          unit: "层"
+          range: [3, 6]
+          note: "多层外壳显著提升抗冲击能力"
+        sparse_infill_density:
+          base: 25
+          unit: "%"
+          range: [20, 40]
+          note: "高填充密度提高内部承重能力"
+        top_shell_layers:
+          base: 4
+          unit: "层"
+          range: [3, 5]
+          note: "4层顶壳增强顶部强度"
+        bottom_shell_layers:
+          base: 4
+          unit: "层"
+          range: [3, 5]
+          note: "4层底壳增强底部强度"
+        sparse_infill_pattern:
+          base: "gyroid"
+          note: "gyroid 填充在各方向提供均匀强度"
+        outer_wall_speed:
+          base: 150
+          unit: "mm/s"
+          range: [100, 200]
+          note: "外壁适度减速保证强度"
+        inner_wall_speed:
+          base: 250
+          unit: "mm/s"
+          range: [200, 350]
+          note: "内壁标准速度"
+        sparse_infill_speed:
+          base: 200
+          unit: "mm/s"
+          range: [150, 300]
+          note: "填充标准速度"
+        top_surface_speed:
+          base: 150
+          unit: "mm/s"
+          range: [100, 200]
+          note: "顶面降速保强度"
+        travel_speed:
+          base: 400
+          unit: "mm/s"
+          range: [300, 500]
+          note: "标准空移速度"
+        initial_layer_speed:
+          base: 40
+          unit: "mm/s"
+          range: [30, 50]
+          note: "首层适中"
+        bridge_speed:
+          base: 40
+          unit: "mm/s"
+          range: [30, 60]
+          note: "桥接适中"
+        default_acceleration:
+          base: 8000
+          unit: "mm/s²"
+          range: [5000, 12000]
+          note: "适中加速度保证强度"
+        support_type:
+          base: "normal"
+          note: "normal 支撑接触稳定"
+        nozzle_temperature:
+          base: 220
+          unit: "°C"
+          range: [215, 230]
+          note: "PLA 标准喷嘴温度"
+        bed_temperature:
+          base: 55
+          unit: "°C"
+          range: [50, 60]
+          note: "PLA 标准热床温度"
+        support:
+          enabled: "auto"
+          threshold_angle: 45
+          unit: "度"
+          note: "保守支撑阈值，保证悬垂结构强度"
+
+    material:
+      description: "省料优先 - 最低耗材"
+      params:
+        layer_height:
+          base: 0.24
+          unit: "mm"
+          range: [0.20, 0.28]
+          note: "较粗层高减少材料用量"
+        line_width:
+          base: 0.48
+          unit: "mm"
+          range: [0.44, 0.52]
+          note: "宽线宽用更少的走线覆盖面积"
+        wall_loops:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "最少墙层数，最大程度省料"
+        sparse_infill_density:
+          base: 8
+          unit: "%"
+          range: [5, 12]
+          note: "极低填充密度，仅保证结构不塌"
+        top_shell_layers:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "最少顶壳层数省料"
+        bottom_shell_layers:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "最少底壳层数省料"
+        sparse_infill_pattern:
+          base: "grid"
+          note: "grid 填充效率最高"
+        outer_wall_speed:
+          base: 250
+          unit: "mm/s"
+          range: [200, 350]
+          note: "外壁高速省时间也省电"
+        inner_wall_speed:
+          base: 350
+          unit: "mm/s"
+          range: [300, 450]
+          note: "内壁高速"
+        sparse_infill_speed:
+          base: 300
+          unit: "mm/s"
+          range: [250, 400]
+          note: "填充高速"
+        top_surface_speed:
+          base: 200
+          unit: "mm/s"
+          range: [150, 250]
+          note: "顶面标准速度"
+        travel_speed:
+          base: 600
+          unit: "mm/s"
+          range: [500, 700]
+          note: "高速空移"
+        initial_layer_speed:
+          base: 50
+          unit: "mm/s"
+          range: [40, 60]
+          note: "首层适中"
+        bridge_speed:
+          base: 60
+          unit: "mm/s"
+          range: [40, 80]
+          note: "桥接略快"
+        default_acceleration:
+          base: 15000
+          unit: "mm/s²"
+          range: [10000, 20000]
+          note: "较高加速度提速省时"
+        support_type:
+          base: "tree"
+          note: "tree 支撑省料"
+        nozzle_temperature:
+          base: 220
+          unit: "°C"
+          range: [215, 230]
+          note: "PLA 标准喷嘴温度"
+        bed_temperature:
+          base: 50
+          unit: "°C"
+          range: [45, 55]
+          note: "略降热床温度节能"
+        support:
+          enabled: "auto"
+          threshold_angle: 65
+          unit: "度"
+          note: "严格限制支撑，减少支撑耗材"
+
+    beginner:
+      description: "新手友好 - 不容易失败"
+      params:
+        layer_height:
+          base: 0.20
+          unit: "mm"
+          range: [0.16, 0.24]
+          note: "0.20mm 兼顾成功率和外观"
+        line_width:
+          base: 0.44
+          unit: "mm"
+          range: [0.40, 0.48]
+          note: "适中线宽，减少堵头风险"
+        wall_loops:
+          base: 3
+          unit: "层"
+          range: [2, 4]
+          note: "3层外壳容错性好"
+        sparse_infill_density:
+          base: 15
+          unit: "%"
+          range: [10, 20]
+          note: "适量填充保证打印稳定性"
+        top_shell_layers:
+          base: 3
+          unit: "层"
+          range: [2, 4]
+          note: "3层顶壳平衡"
+        bottom_shell_layers:
+          base: 3
+          unit: "层"
+          range: [2, 4]
+          note: "3层底壳平衡"
+        sparse_infill_pattern:
+          base: "grid"
+          note: "grid 简单可靠"
+        outer_wall_speed:
+          base: 150
+          unit: "mm/s"
+          range: [100, 200]
+          note: "外壁适中防失败"
+        inner_wall_speed:
+          base: 250
+          unit: "mm/s"
+          range: [200, 300]
+          note: "内壁适中"
+        sparse_infill_speed:
+          base: 200
+          unit: "mm/s"
+          range: [150, 250]
+          note: "填充适中"
+        top_surface_speed:
+          base: 120
+          unit: "mm/s"
+          range: [100, 180]
+          note: "顶面偏慢防拉丝"
+        travel_speed:
+          base: 350
+          unit: "mm/s"
+          range: [300, 450]
+          note: "空移适中防撞件"
+        initial_layer_speed:
+          base: 30
+          unit: "mm/s"
+          range: [20, 40]
+          note: "首层慢速保附着"
+        bridge_speed:
+          base: 30
+          unit: "mm/s"
+          range: [20, 40]
+          note: "桥接慢速防失败"
+        default_acceleration:
+          base: 5000
+          unit: "mm/s²"
+          range: [3000, 8000]
+          note: "低加速度更稳"
+        support_type:
+          base: "normal"
+          note: "normal 支撑易去除"
+        nozzle_temperature:
+          base: 215
+          unit: "°C"
+          range: [210, 225]
+          note: "PLA 标准稍保守"
+        bed_temperature:
+          base: 55
+          unit: "°C"
+          range: [50, 60]
+          note: "PLA 标准热床"
+        support:
+          enabled: "auto"
+          threshold_angle: 55
+          unit: "度"
+          note: "中性支撑策略，减少失败率"
+
+  # ============================================================
+  # PETG - 聚对苯二甲酸乙二醇酯（耐热、韧性好）
+  # ============================================================
+  PETG:
+    quality:
+      description: "打印质量优先 - PETG"
+      params:
+        layer_height:
+          base: 0.16
+          unit: "mm"
+          range: [0.12, 0.24]
+          note: "PETG 不易桥接，最低层高建议不低于0.12"
+        line_width:
+          base: 0.45
+          unit: "mm"
+          range: [0.40, 0.50]
+          note: "PETG 易拉丝，适当加宽线宽减少拉丝"
+        wall_loops:
+          base: 3
+          unit: "层"
+          range: [2, 4]
+          note: "标准3层"
+        sparse_infill_density:
+          base: 15
+          unit: "%"
+          range: [10, 25]
+          note: "与 PLA 相近"
+        top_shell_layers:
+          base: 5
+          unit: "层"
+          range: [3, 6]
+          note: "PETG 顶壳加厚防拉丝痕迹"
+        bottom_shell_layers:
+          base: 4
+          unit: "层"
+          range: [3, 5]
+          note: "PETG 底壳加厚保平整"
+        sparse_infill_pattern:
+          base: "gyroid"
+          note: "gyroid 填充均匀，PETG 收缩小"
+        outer_wall_speed:
+          base: 100
+          unit: "mm/s"
+          range: [60, 150]
+          note: "PETG 外壁偏慢防拉丝"
+        inner_wall_speed:
+          base: 200
+          unit: "mm/s"
+          range: [150, 280]
+          note: "PETG 内壁适中"
+        sparse_infill_speed:
+          base: 180
+          unit: "mm/s"
+          range: [120, 250]
+          note: "PETG 填充不宜过快"
+        top_surface_speed:
+          base: 100
+          unit: "mm/s"
+          range: [60, 150]
+          note: "PETG 顶面偏慢防拉丝"
+        travel_speed:
+          base: 350
+          unit: "mm/s"
+          range: [250, 450]
+          note: "PETG 空移适中防拉丝"
+        initial_layer_speed:
+          base: 30
+          unit: "mm/s"
+          range: [20, 40]
+          note: "PETG 首层稍慢保附着"
+        bridge_speed:
+          base: 30
+          unit: "mm/s"
+          range: [20, 50]
+          note: "PETG 桥接慢防下垂"
+        default_acceleration:
+          base: 5000
+          unit: "mm/s²"
+          range: [3000, 8000]
+          note: "PETG 低加速度减少拉丝"
+        support_type:
+          base: "normal"
+          note: "normal 支撑易去除"
+        nozzle_temperature:
+          base: 240
+          unit: "°C"
+          range: [230, 255]
+          note: "PETG 标准喷嘴温度 230-255°C"
+        bed_temperature:
+          base: 75
+          unit: "°C"
+          range: [70, 85]
+          note: "PETG 热床 70-85°C 防翘边"
+        support:
+          enabled: "auto"
+          threshold_angle: 55
+          unit: "度"
+          note: "PETG 粘性大，支撑去除较难，适当提高阈值"
+
+    speed:
+      description: "打印速度优先 - PETG"
+      params:
+        layer_height:
+          base: 0.24
+          unit: "mm"
+          range: [0.20, 0.28]
+          note: "PETG 桥接差，层高不宜过高"
+        line_width:
+          base: 0.48
+          unit: "mm"
+          range: [0.44, 0.52]
+          note: "宽线宽减少走线，同时缓解拉丝"
+        wall_loops:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "最少墙层数"
+        sparse_infill_density:
+          base: 10
+          unit: "%"
+          range: [5, 15]
+          note: "低填充提速"
+        top_shell_layers:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "PETG 最少顶壳提速"
+        bottom_shell_layers:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "PETG 最少底壳提速"
+        sparse_infill_pattern:
+          base: "grid"
+          note: "grid 填充打印最快"
+        outer_wall_speed:
+          base: 200
+          unit: "mm/s"
+          range: [150, 280]
+          note: "PETG 外壁不宜过快防拉丝"
+        inner_wall_speed:
+          base: 300
+          unit: "mm/s"
+          range: [250, 400]
+          note: "PETG 内壁适中"
+        sparse_infill_speed:
+          base: 280
+          unit: "mm/s"
+          range: [200, 350]
+          note: "PETG 填充稍快"
+        top_surface_speed:
+          base: 150
+          unit: "mm/s"
+          range: [100, 200]
+          note: "PETG 顶面适中"
+        travel_speed:
+          base: 450
+          unit: "mm/s"
+          range: [350, 550]
+          note: "PETG 空移适中"
+        initial_layer_speed:
+          base: 40
+          unit: "mm/s"
+          range: [30, 50]
+          note: "PETG 首层适中"
+        bridge_speed:
+          base: 40
+          unit: "mm/s"
+          range: [30, 60]
+          note: "PETG 桥接慢防断"
+        default_acceleration:
+          base: 12000
+          unit: "mm/s²"
+          range: [8000, 18000]
+          note: "PETG 中等加速度"
+        support_type:
+          base: "tree"
+          note: "tree 支撑易去除"
+        nozzle_temperature:
+          base: 245
+          unit: "°C"
+          range: [235, 260]
+          note: "PETG 高速时略高温"
+        bed_temperature:
+          base: 80
+          unit: "°C"
+          range: [75, 85]
+          note: "PETG 热床保持 75-85°C"
+        support:
+          enabled: "auto"
+          threshold_angle: 60
+          unit: "度"
+          note: "PETG 支撑难去除，尽量少用"
+
+    strength:
+      description: "强度优先 - PETG"
+      params:
+        layer_height:
+          base: 0.16
+          unit: "mm"
+          range: [0.12, 0.20]
+          note: "PETG 层间粘合好，0.16mm兼顾强度"
+        line_width:
+          base: 0.46
+          unit: "mm"
+          range: [0.42, 0.50]
+          note: "略宽线宽增强层间结合"
+        wall_loops:
+          base: 4
+          unit: "层"
+          range: [3, 5]
+          note: "多层外壳增强抗冲击"
+        sparse_infill_density:
+          base: 25
+          unit: "%"
+          range: [20, 35]
+          note: "适中填充配合高强度材料"
+        top_shell_layers:
+          base: 4
+          unit: "层"
+          range: [3, 5]
+          note: "PETG 顶壳加厚保强度"
+        bottom_shell_layers:
+          base: 4
+          unit: "层"
+          range: [3, 5]
+          note: "PETG 底壳加厚"
+        sparse_infill_pattern:
+          base: "gyroid"
+          note: "gyroid 填充各方向强度均匀"
+        outer_wall_speed:
+          base: 120
+          unit: "mm/s"
+          range: [80, 180]
+          note: "PETG 外壁偏慢保强度"
+        inner_wall_speed:
+          base: 220
+          unit: "mm/s"
+          range: [180, 300]
+          note: "PETG 内壁适中"
+        sparse_infill_speed:
+          base: 180
+          unit: "mm/s"
+          range: [120, 250]
+          note: "PETG 填充适中"
+        top_surface_speed:
+          base: 120
+          unit: "mm/s"
+          range: [80, 180]
+          note: "PETG 顶面偏慢"
+        travel_speed:
+          base: 350
+          unit: "mm/s"
+          range: [250, 450]
+          note: "PETG 空移适中"
+        initial_layer_speed:
+          base: 30
+          unit: "mm/s"
+          range: [20, 40]
+          note: "PETG 首层稍慢"
+        bridge_speed:
+          base: 30
+          unit: "mm/s"
+          range: [20, 50]
+          note: "PETG 桥接慢"
+        default_acceleration:
+          base: 6000
+          unit: "mm/s²"
+          range: [4000, 10000]
+          note: "PETG 较低加速度"
+        support_type:
+          base: "normal"
+          note: "normal 支撑更稳"
+        nozzle_temperature:
+          base: 245
+          unit: "°C"
+          range: [235, 255]
+          note: "PETG 标准强度温度"
+        bed_temperature:
+          base: 80
+          unit: "°C"
+          range: [75, 85]
+          note: "PETG 热床保附着"
+        support:
+          enabled: "auto"
+          threshold_angle: 45
+          unit: "度"
+          note: "保守支撑保证结构完整"
+
+    material:
+      description: "省料优先 - PETG"
+      params:
+        layer_height:
+          base: 0.24
+          unit: "mm"
+          range: [0.20, 0.28]
+          note: "粗层高省料"
+        line_width:
+          base: 0.48
+          unit: "mm"
+          range: [0.44, 0.52]
+          note: "宽线宽覆盖更快"
+        wall_loops:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "最少墙层数省料"
+        sparse_infill_density:
+          base: 8
+          unit: "%"
+          range: [5, 10]
+          note: "最低有效填充"
+        top_shell_layers:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "PETG 最少顶壳省料"
+        bottom_shell_layers:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "PETG 最少底壳省料"
+        sparse_infill_pattern:
+          base: "grid"
+          note: "grid 填充效率最高"
+        outer_wall_speed:
+          base: 200
+          unit: "mm/s"
+          range: [150, 280]
+          note: "PETG 外壁提速省时"
+        inner_wall_speed:
+          base: 300
+          unit: "mm/s"
+          range: [250, 400]
+          note: "PETG 内壁高速"
+        sparse_infill_speed:
+          base: 280
+          unit: "mm/s"
+          range: [200, 350]
+          note: "PETG 填充高速"
+        top_surface_speed:
+          base: 150
+          unit: "mm/s"
+          range: [100, 200]
+          note: "PETG 顶面适中"
+        travel_speed:
+          base: 500
+          unit: "mm/s"
+          range: [400, 600]
+          note: "PETG 空移高速"
+        initial_layer_speed:
+          base: 40
+          unit: "mm/s"
+          range: [30, 50]
+          note: "PETG 首层适中"
+        bridge_speed:
+          base: 40
+          unit: "mm/s"
+          range: [30, 60]
+          note: "PETG 桥接适中"
+        default_acceleration:
+          base: 15000
+          unit: "mm/s²"
+          range: [10000, 20000]
+          note: "PETG 高加速度省时"
+        support_type:
+          base: "tree"
+          note: "tree 支撑省料"
+        nozzle_temperature:
+          base: 245
+          unit: "°C"
+          range: [235, 260]
+          note: "PETG 标准温度"
+        bed_temperature:
+          base: 80
+          unit: "°C"
+          range: [75, 85]
+          note: "PETG 热床保温"
+        support:
+          enabled: "auto"
+          threshold_angle: 65
+          unit: "度"
+          note: "严格限制支撑省料"
+
+    beginner:
+      description: "新手友好 - PETG"
+      params:
+        layer_height:
+          base: 0.20
+          unit: "mm"
+          range: [0.16, 0.24]
+          note: "PETG 建议0.20mm平衡成功率和质量"
+        line_width:
+          base: 0.44
+          unit: "mm"
+          range: [0.40, 0.48]
+          note: "标准线宽减少拉丝"
+        wall_loops:
+          base: 3
+          unit: "层"
+          range: [2, 4]
+          note: "3层容错性好"
+        sparse_infill_density:
+          base: 15
+          unit: "%"
+          range: [10, 20]
+          note: "适中填充保证成功率"
+        top_shell_layers:
+          base: 3
+          unit: "层"
+          range: [2, 4]
+          note: "PETG 顶壳适中"
+        bottom_shell_layers:
+          base: 3
+          unit: "层"
+          range: [2, 4]
+          note: "PETG 底壳适中"
+        sparse_infill_pattern:
+          base: "grid"
+          note: "grid 简单可靠"
+        outer_wall_speed:
+          base: 120
+          unit: "mm/s"
+          range: [80, 180]
+          note: "PETG 外壁偏慢防失败"
+        inner_wall_speed:
+          base: 200
+          unit: "mm/s"
+          range: [150, 280]
+          note: "PETG 内壁适中"
+        sparse_infill_speed:
+          base: 160
+          unit: "mm/s"
+          range: [120, 220]
+          note: "PETG 填充适中"
+        top_surface_speed:
+          base: 100
+          unit: "mm/s"
+          range: [60, 150]
+          note: "PETG 顶面偏慢防拉丝"
+        travel_speed:
+          base: 300
+          unit: "mm/s"
+          range: [200, 400]
+          note: "PETG 空移适中"
+        initial_layer_speed:
+          base: 25
+          unit: "mm/s"
+          range: [20, 35]
+          note: "PETG 首层慢保附着"
+        bridge_speed:
+          base: 25
+          unit: "mm/s"
+          range: [20, 40]
+          note: "PETG 桥接慢防失败"
+        default_acceleration:
+          base: 4000
+          unit: "mm/s²"
+          range: [3000, 6000]
+          note: "PETG 低加速度更稳"
+        support_type:
+          base: "normal"
+          note: "normal 支撑易去除"
+        nozzle_temperature:
+          base: 240
+          unit: "°C"
+          range: [230, 250]
+          note: "PETG 新手保守温度"
+        bed_temperature:
+          base: 75
+          unit: "°C"
+          range: [70, 80]
+          note: "PETG 热床稳附着"
+        support:
+          enabled: "auto"
+          threshold_angle: 55
+          unit: "度"
+          note: "中性支撑，PETG支撑难去故略保守"
+
+  # ============================================================
+  # ABS - 丙烯腈-丁二烯-苯乙烯（耐高温、需封闭腔体）
+  # ============================================================
+  ABS:
+    quality:
+      description: "打印质量优先 - ABS"
+      params:
+        layer_height:
+          base: 0.16
+          unit: "mm"
+          range: [0.12, 0.24]
+          note: "ABS 建议0.16mm起步"
+        line_width:
+          base: 0.44
+          unit: "mm"
+          range: [0.40, 0.48]
+          note: "标准线宽"
+        wall_loops:
+          base: 3
+          unit: "层"
+          range: [2, 4]
+          note: "标准3层"
+        sparse_infill_density:
+          base: 15
+          unit: "%"
+          range: [10, 25]
+          note: "ABS 收缩大，填充不宜过高"
+        top_shell_layers:
+          base: 5
+          unit: "层"
+          range: [3, 6]
+          note: "ABS 顶壳加厚抗翘边"
+        bottom_shell_layers:
+          base: 5
+          unit: "层"
+          range: [3, 6]
+          note: "ABS 底壳加厚抗翘边"
+        sparse_infill_pattern:
+          base: "gyroid"
+          note: "gyroid 各向均匀收缩小"
+        outer_wall_speed:
+          base: 80
+          unit: "mm/s"
+          range: [50, 120]
+          note: "ABS 外壁慢防翘边"
+        inner_wall_speed:
+          base: 150
+          unit: "mm/s"
+          range: [100, 220]
+          note: "ABS 内壁偏慢"
+        sparse_infill_speed:
+          base: 150
+          unit: "mm/s"
+          range: [100, 200]
+          note: "ABS 填充偏慢减少内应力"
+        top_surface_speed:
+          base: 80
+          unit: "mm/s"
+          range: [50, 120]
+          note: "ABS 顶面慢防翘"
+        travel_speed:
+          base: 300
+          unit: "mm/s"
+          range: [200, 400]
+          note: "ABS 空移适中"
+        initial_layer_speed:
+          base: 25
+          unit: "mm/s"
+          range: [20, 35]
+          note: "ABS 首层慢保附着"
+        bridge_speed:
+          base: 30
+          unit: "mm/s"
+          range: [20, 40]
+          note: "ABS 桥接慢防裂"
+        default_acceleration:
+          base: 4000
+          unit: "mm/s²"
+          range: [3000, 6000]
+          note: "ABS 低加速度防翘边"
+        support_type:
+          base: "normal"
+          note: "normal 支撑稳"
+        nozzle_temperature:
+          base: 255
+          unit: "°C"
+          range: [245, 265]
+          note: "ABS 标准喷嘴温度"
+        bed_temperature:
+          base: 95
+          unit: "°C"
+          range: [90, 105]
+          note: "ABS 热床 90-105°C 防翘边"
+        support:
+          enabled: "auto"
+          threshold_angle: 50
+          unit: "度"
+          note: "标准支撑阈值"
+
+    speed:
+      description: "打印速度优先 - ABS"
+      params:
+        layer_height:
+          base: 0.24
+          unit: "mm"
+          range: [0.20, 0.28]
+          note: "ABS 高速打印易翘边，层高不宜过高"
+        line_width:
+          base: 0.48
+          unit: "mm"
+          range: [0.44, 0.52]
+          note: "宽线宽减少打印时间"
+        wall_loops:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "最少墙层数"
+        sparse_infill_density:
+          base: 10
+          unit: "%"
+          range: [5, 15]
+          note: "低填充减少内应力防翘边"
+        top_shell_layers:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "ABS 最少顶壳"
+        bottom_shell_layers:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "ABS 最少底壳"
+        sparse_infill_pattern:
+          base: "grid"
+          note: "grid 打印最快"
+        outer_wall_speed:
+          base: 150
+          unit: "mm/s"
+          range: [100, 200]
+          note: "ABS 外壁稍快"
+        inner_wall_speed:
+          base: 250
+          unit: "mm/s"
+          range: [200, 350]
+          note: "ABS 内壁较快"
+        sparse_infill_speed:
+          base: 220
+          unit: "mm/s"
+          range: [180, 300]
+          note: "ABS 填充适中"
+        top_surface_speed:
+          base: 150
+          unit: "mm/s"
+          range: [100, 200]
+          note: "ABS 顶面适中"
+        travel_speed:
+          base: 450
+          unit: "mm/s"
+          range: [350, 550]
+          note: "ABS 空移快"
+        initial_layer_speed:
+          base: 35
+          unit: "mm/s"
+          range: [25, 45]
+          note: "ABS 首层偏慢保附着"
+        bridge_speed:
+          base: 40
+          unit: "mm/s"
+          range: [30, 60]
+          note: "ABS 桥接适中"
+        default_acceleration:
+          base: 10000
+          unit: "mm/s²"
+          range: [6000, 15000]
+          note: "ABS 中等加速度"
+        support_type:
+          base: "tree"
+          note: "tree 支撑易去除"
+        nozzle_temperature:
+          base: 260
+          unit: "°C"
+          range: [250, 270]
+          note: "ABS 高速需高温"
+        bed_temperature:
+          base: 100
+          unit: "°C"
+          range: [95, 105]
+          note: "ABS 热床高温防翘"
+        support:
+          enabled: "auto"
+          threshold_angle: 60
+          unit: "度"
+          note: "放宽支撑，ABS 支撑易去除"
+
+    strength:
+      description: "强度优先 - ABS"
+      params:
+        layer_height:
+          base: 0.16
+          unit: "mm"
+          range: [0.12, 0.20]
+          note: "0.16mm发挥ABS最佳强度"
+        line_width:
+          base: 0.46
+          unit: "mm"
+          range: [0.42, 0.50]
+          note: "宽线宽增强层间结合"
+        wall_loops:
+          base: 4
+          unit: "层"
+          range: [3, 6]
+          note: "4层以上外壳发挥ABS耐久性"
+        sparse_infill_density:
+          base: 30
+          unit: "%"
+          range: [25, 40]
+          note: "高填充配合ABS高强度特性"
+        top_shell_layers:
+          base: 4
+          unit: "层"
+          range: [3, 5]
+          note: "ABS 顶壳加厚"
+        bottom_shell_layers:
+          base: 4
+          unit: "层"
+          range: [3, 5]
+          note: "ABS 底壳加厚"
+        sparse_infill_pattern:
+          base: "gyroid"
+          note: "gyroid 高强度"
+        outer_wall_speed:
+          base: 100
+          unit: "mm/s"
+          range: [60, 150]
+          note: "ABS 外壁偏慢"
+        inner_wall_speed:
+          base: 180
+          unit: "mm/s"
+          range: [120, 250]
+          note: "ABS 内壁适中"
+        sparse_infill_speed:
+          base: 150
+          unit: "mm/s"
+          range: [100, 200]
+          note: "ABS 填充偏慢防应力"
+        top_surface_speed:
+          base: 100
+          unit: "mm/s"
+          range: [60, 150]
+          note: "ABS 顶面偏慢"
+        travel_speed:
+          base: 300
+          unit: "mm/s"
+          range: [200, 400]
+          note: "ABS 空移适中"
+        initial_layer_speed:
+          base: 25
+          unit: "mm/s"
+          range: [20, 35]
+          note: "ABS 首层慢保附着"
+        bridge_speed:
+          base: 30
+          unit: "mm/s"
+          range: [20, 40]
+          note: "ABS 桥接慢"
+        default_acceleration:
+          base: 5000
+          unit: "mm/s²"
+          range: [3000, 8000]
+          note: "ABS 低加速度"
+        support_type:
+          base: "normal"
+          note: "normal 支撑稳"
+        nozzle_temperature:
+          base: 260
+          unit: "°C"
+          range: [250, 270]
+          note: "ABS 强度温度"
+        bed_temperature:
+          base: 100
+          unit: "°C"
+          range: [95, 110]
+          note: "ABS 热床高温"
+        support:
+          enabled: "auto"
+          threshold_angle: 45
+          unit: "度"
+          note: "保守支撑保证悬垂部分完整"
+
+    material:
+      description: "省料优先 - ABS"
+      params:
+        layer_height:
+          base: 0.24
+          unit: "mm"
+          range: [0.20, 0.28]
+          note: "粗层高省料"
+        line_width:
+          base: 0.48
+          unit: "mm"
+          range: [0.44, 0.52]
+          note: "宽线宽覆盖更快"
+        wall_loops:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "最少墙层数省料"
+        sparse_infill_density:
+          base: 8
+          unit: "%"
+          range: [5, 10]
+          note: "最低有效填充，减少内应力"
+        top_shell_layers:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "ABS 最少顶壳省料"
+        bottom_shell_layers:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "ABS 最少底壳省料"
+        sparse_infill_pattern:
+          base: "grid"
+          note: "grid 效率最高"
+        outer_wall_speed:
+          base: 180
+          unit: "mm/s"
+          range: [120, 250]
+          note: "ABS 外壁适中"
+        inner_wall_speed:
+          base: 280
+          unit: "mm/s"
+          range: [200, 350]
+          note: "ABS 内壁较快"
+        sparse_infill_speed:
+          base: 200
+          unit: "mm/s"
+          range: [150, 280]
+          note: "ABS 填充适中"
+        top_surface_speed:
+          base: 120
+          unit: "mm/s"
+          range: [80, 180]
+          note: "ABS 顶面适中"
+        travel_speed:
+          base: 450
+          unit: "mm/s"
+          range: [350, 550]
+          note: "ABS 空移稍快"
+        initial_layer_speed:
+          base: 30
+          unit: "mm/s"
+          range: [20, 40]
+          note: "ABS 首层偏慢"
+        bridge_speed:
+          base: 35
+          unit: "mm/s"
+          range: [25, 50]
+          note: "ABS 桥接适中"
+        default_acceleration:
+          base: 12000
+          unit: "mm/s²"
+          range: [8000, 18000]
+          note: "ABS 高加速度省时"
+        support_type:
+          base: "tree"
+          note: "tree 支撑省料"
+        nozzle_temperature:
+          base: 260
+          unit: "°C"
+          range: [250, 270]
+          note: "ABS 标准温度"
+        bed_temperature:
+          base: 100
+          unit: "°C"
+          range: [95, 105]
+          note: "ABS 热床高温防翘"
+        support:
+          enabled: "auto"
+          threshold_angle: 65
+          unit: "度"
+          note: "严格限制支撑省料"
+
+    beginner:
+      description: "新手友好 - ABS"
+      params:
+        layer_height:
+          base: 0.20
+          unit: "mm"
+          range: [0.16, 0.24]
+          note: "ABS 建议0.20mm减少翘边风险"
+        line_width:
+          base: 0.44
+          unit: "mm"
+          range: [0.40, 0.48]
+          note: "标准线宽"
+        wall_loops:
+          base: 3
+          unit: "层"
+          range: [2, 4]
+          note: "3层容错"
+        sparse_infill_density:
+          base: 15
+          unit: "%"
+          range: [10, 20]
+          note: "适中填充减少翘边"
+        top_shell_layers:
+          base: 3
+          unit: "层"
+          range: [2, 4]
+          note: "ABS 顶壳适中"
+        bottom_shell_layers:
+          base: 3
+          unit: "层"
+          range: [2, 4]
+          note: "ABS 底壳适中"
+        sparse_infill_pattern:
+          base: "grid"
+          note: "grid 简单可靠"
+        outer_wall_speed:
+          base: 100
+          unit: "mm/s"
+          range: [60, 150]
+          note: "ABS 外壁慢防翘"
+        inner_wall_speed:
+          base: 180
+          unit: "mm/s"
+          range: [120, 250]
+          note: "ABS 内壁适中"
+        sparse_infill_speed:
+          base: 140
+          unit: "mm/s"
+          range: [100, 200]
+          note: "ABS 填充偏慢"
+        top_surface_speed:
+          base: 80
+          unit: "mm/s"
+          range: [60, 120]
+          note: "ABS 顶面偏慢"
+        travel_speed:
+          base: 300
+          unit: "mm/s"
+          range: [200, 400]
+          note: "ABS 空移适中"
+        initial_layer_speed:
+          base: 25
+          unit: "mm/s"
+          range: [20, 35]
+          note: "ABS 首层慢附着"
+        bridge_speed:
+          base: 30
+          unit: "mm/s"
+          range: [20, 40]
+          note: "ABS 桥接慢"
+        default_acceleration:
+          base: 4000
+          unit: "mm/s²"
+          range: [3000, 6000]
+          note: "ABS 低加速度稳"
+        support_type:
+          base: "normal"
+          note: "normal 支撑稳"
+        nozzle_temperature:
+          base: 255
+          unit: "°C"
+          range: [245, 265]
+          note: "ABS 新手保守温度"
+        bed_temperature:
+          base: 95
+          unit: "°C"
+          range: [90, 105]
+          note: "ABS 热床防翘"
+        support:
+          enabled: "auto"
+          threshold_angle: 50
+          unit: "度"
+          note: "标准支撑策略，新手不宜过多尝试无支撑"

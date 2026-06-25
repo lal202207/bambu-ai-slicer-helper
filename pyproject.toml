@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bambu-slicer-helper"
+version = "0.1.0"
+description = "Bambu Studio 参数推荐助手 — 基于 STL 模型和材料类型推荐切片参数"
+requires-python = ">=3.11"
+dependencies = [
+    "trimesh>=4.0",
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+bambu-slicer-helper = "src.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["src", "src.*"]

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bambu AI Slicer Helper</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🖨 Bambu AI Slicer Helper</h1>
+    <p class="subtitle">上传 STL → 自由摆盘 → 推荐参数</p>
+  </header>
+
+  <!-- 阶段1：上传 -->
+  <form id="upload-form">
+    <div class="form-group">
+      <label for="stl">选择文件</label>
+      <input type="file" id="stl" name="stl" accept=".stl,.3mf" required>
+      <small style="color:#8e8e93;display:block;margin-top:4px;">支持 .stl 或 Bambu Studio 导出的 .3mf 项目文件</small>
+    </div>
+    <button type="submit">⬆ 上传并预览</button>
+  </form>
+
+  <!-- 阶段2：预览 + 摆盘 -->
+  <div id="preview-section" style="display:none;">
+    <div id="viewer-container">
+      <div id="viewer-header">
+        <span>📐 模型预览</span>
+        <span id="viewer-tools">
+          <button class="tool-btn active" id="tool-rotate" onclick="setTool('rotate')" title="旋转模型">↻ 旋转</button>
+          <button class="tool-btn" id="tool-translate" onclick="setTool('translate')" title="移动模型">⇱ 移动</button>
+          <button class="tool-btn" onclick="resetModel()" title="重置到原始位置">⟲ 重置</button>
+        </span>
+      </div>
+      <div id="viewer-canvas"></div>
+      <div id="model-info" class="model-info-bar">
+        <span id="info-dimensions"></span>
+        <span id="info-volume"></span>
+      </div>
+    </div>
+
+    <form id="recommend-form">
+      <input type="hidden" id="stl_id" name="stl_id" value="">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="material">材料</label>
+          <select id="material" name="material">
+            <option value="PLA">PLA (聚乳酸)</option>
+            <option value="PETG">PETG (聚酯)</option>
+            <option value="ABS">ABS (丙烯腈)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="target">优化目标</label>
+          <select id="target" name="target">
+            <option value="quality">🎯 打印质量优先</option>
+            <option value="speed">⚡ 打印速度优先</option>
+            <option value="strength">💪 强度优先</option>
+            <option value="material">💰 省料优先</option>
+            <option value="beginner" selected>🧑 新手友好</option>
+          </select>
+        </div>
+      </div>
+      <label class="ai-toggle">
+        <input type="checkbox" name="use_ai" value="true">
+        <span>🤖 使用 AI 推荐（若无 API Key 则自动回退规则引擎）</span>
+      </label>
+      <details class="api-settings" id="api-settings">
+        <summary>⚙️ API 设置（填入后自动保存到浏览器）</summary>
+        <div class="api-settings-body">
+          <div class="form-group">
+            <label for="api_key">API Key</label>
+            <input type="password" id="api_key" name="api_key" placeholder="sk-...">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="api_base_url">API 地址</label>
+              <input type="url" id="api_base_url" name="api_base_url" placeholder="https://api.siliconflow.cn/v1">
+            </div>
+            <div class="form-group">
+              <label for="api_model">模型名称</label>
+              <input type="text" id="api_model" name="api_model" placeholder="Qwen/Qwen2.5-72B-Instruct">
+            </div>
+          </div>
+        </div>
+      </details>
+      <button type="submit">🔍 获取推荐参数</button>
+    </form>
+  </div>
+
+  <div class="prompt-panel" id="prompt-panel" style="display:none;">
+    <details>
+      <summary>📋 查看当前提示词</summary>
+      <pre id="prompt-content"></pre>
+    </details>
+  </div>
+
+  <div id="result-area">
+    <div class="placeholder">
+      <p>上传 STL 后预览摆盘，再点击获取推荐</p>
+    </div>
+  </div>
+</div>
+
+<script>
+let viewerScene, viewerCamera, viewerRenderer;
+let currentMesh = null, transformControls = null, orbitControls = null;
+let currentStlId = null, currentStlFilename = '';
+
+function waitForThree(callback) {
+  if (typeof THREE !== 'undefined') { callback(); }
+  else { setTimeout(function() { waitForThree(callback); }, 200); }
+}
+
+function initViewer() {
+  waitForThree(function() {
+    var container = document.getElementById('viewer-canvas');
+    if (!container) return;
+    viewerScene = new THREE.Scene();
+    viewerScene.background = new THREE.Color(0xf0f0f0);
+    viewerCamera = new THREE.PerspectiveCamera(45, container.clientWidth / 400, 0.1, 1000);
+    viewerCamera.position.set(100, 80, 120);
+    viewerRenderer = new THREE.WebGLRenderer({ antialias: true });
+    viewerRenderer.setSize(container.clientWidth, 400);
+    container.appendChild(viewerRenderer.domElement);
+
+    var dirLight = new THREE.DirectionalLight(0xffffff, 1);
+    dirLight.position.set(1, 2, 1);
+    viewerScene.add(dirLight);
+    var ambLight = new THREE.AmbientLight(0x404060);
+    viewerScene.add(ambLight);
+
+    var planeGeo = new THREE.PlaneGeometry(200, 200);
+    var planeMat = new THREE.MeshBasicMaterial({ color: 0xcccccc, side: THREE.DoubleSide, transparent: true, opacity: 0.3 });
+    var plane = new THREE.Mesh(planeGeo, planeMat);
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.y = -0.1;
+    viewerScene.add(plane);
+
+    orbitControls = new THREE.OrbitControls(viewerCamera, viewerRenderer.domElement);
+
+    transformControls = new THREE.TransformControls(viewerCamera, viewerRenderer.domElement);
+    transformControls.setMode('rotate');
+    transformControls.addEventListener('dragging-changed', function(event) {
+      orbitControls.enabled = !event.value;
+    });
+    viewerScene.add(transformControls);
+  });
+}
+
+function loadSTL(url) {
+  waitForThree(function() {
+    document.getElementById('viewer-container').style.display = 'block';
+    if (!viewerScene) initViewer();
+
+    var loader = new THREE.STLLoader();
+    loader.load(url, function(geometry) {
+      // 清除旧模型（保留前4个：灯光×2 + 平面 + transformControls）
+      while (viewerScene.children.length > 4) {
+        var obj = viewerScene.children[4];
+        if (obj === transformControls) break;
+        viewerScene.remove(obj);
+      }
+
+      var mat = new THREE.MeshPhongMaterial({ color: 0x4a90d9, specular: 0x222222, shininess: 30 });
+      var mesh = new THREE.Mesh(geometry, mat);
+      geometry.computeBoundingBox();
+      var box = geometry.boundingBox;
+      var center = new THREE.Vector3(
+        (box.max.x + box.min.x) / 2,
+        (box.max.y + box.min.y) / 2,
+        (box.max.z + box.min.z) / 2
+      );
+      mesh.position.sub(center);
+
+      var size = box.max.distanceTo(box.min);
+      viewerCamera.position.set(size * 1.5, size * 1.2, size * 1.8);
+      viewerCamera.lookAt(0, 0, 0);
+
+      viewerScene.add(mesh);
+      currentMesh = mesh;
+      transformControls.attach(mesh);
+
+      var gridHelper = new THREE.GridHelper(size, 20);
+      viewerScene.add(gridHelper);
+      animate();
+    });
+  });
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (viewerRenderer && viewerScene && viewerCamera) {
+    viewerRenderer.render(viewerScene, viewerCamera);
+  }
+}
+
+function setTool(mode) {
+  if (!transformControls) return;
+  transformControls.setMode(mode);
+  document.getElementById('tool-rotate').classList.toggle('active', mode === 'rotate');
+  document.getElementById('tool-translate').classList.toggle('active', mode === 'translate');
+}
+
+function resetModel() {
+  if (!currentMesh) return;
+  currentMesh.position.set(0, 0, 0);
+  currentMesh.rotation.set(0, 0, 0);
+  currentMesh.scale.set(1, 1, 1);
+}
+
+async function openInBambu() {
+  if (!currentStlId) return alert('请先上传模型');
+  var formData = new FormData();
+  formData.append('stl_id', currentStlId);
+  formData.append('stl_filename', currentStlFilename);
+  try {
+    var resp = await fetch('/open-in-bambu', { method: 'POST', body: formData });
+    var data = await resp.json();
+    if (data.error) { alert(data.error); return; }
+    alert(data.message);
+  } catch (err) {
+    alert('启动失败: ' + err.message);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  ['api_key', 'api_base_url', 'api_model'].forEach(function(id) {
+    var el = document.getElementById(id);
+    var saved = localStorage.getItem(id);
+    if (el && saved) el.value = saved;
+  });
+});
+
+document.getElementById('upload-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  var btn = this.querySelector('button');
+  btn.disabled = true;
+  btn.textContent = '⏳ 正在处理...';
+
+  var formData = new FormData();
+  formData.append('stl', document.getElementById('stl').files[0]);
+
+  try {
+    var resp = await fetch('/preview', { method: 'POST', body: formData });
+    var data = await resp.json();
+    if (data.error) { alert(data.error); btn.disabled = false; btn.textContent = '⬆ 上传并预览'; return; }
+
+    document.getElementById('stl_id').value = data.stl_id;
+    currentStlId = data.stl_id;
+    currentStlFilename = document.getElementById('stl').files[0].name.replace(/\.stl$/i, '');
+    document.getElementById('preview-section').style.display = 'block';
+    document.getElementById('upload-form').style.display = 'none';
+    document.getElementById('info-dimensions').textContent = '📐 ' + data.dimensions.map(function(v) { return v.toFixed(0); }).join(' × ') + ' mm';
+    document.getElementById('info-volume').textContent = '📦 ' + data.volume.toFixed(0) + ' mm³';
+    loadSTL(data.stl_url);
+  } catch (err) {
+    alert('上传失败: ' + err.message);
+  }
+  btn.disabled = false;
+  btn.textContent = '⬆ 上传并预览';
+});
+
+document.getElementById('recommend-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  var form = e.target;
+  var resultArea = document.getElementById('result-area');
+  var formData = new FormData(form);
+
+  ['api_key', 'api_base_url', 'api_model'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) localStorage.setItem(id, el.value);
+  });
+
+  resultArea.innerHTML = '<div class="loading">⏳ 正在分析模型...</div>';
+
+  try {
+    var response = await fetch('/recommend', { method: 'POST', body: formData });
+    var data = await response.json();
+    if (data.error) {
+      resultArea.innerHTML = '<div class="error">' + data.error + '</div>';
+      return;
+    }
+    resultArea.innerHTML = '<div class="result"><pre>' + data.html + '</pre></div>';
+    var btnHtml = '<p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">';
+    btnHtml += '<a class="download-btn" href="' + data.config_url + '" download>📥 下载 Bambu Studio 配置</a>';
+    if (data.modified_3mf_url) {
+      btnHtml += '<a class="download-btn" href="' + data.modified_3mf_url + '" download style="background:#5856d6;">📦 下载修改后的 .3mf</a>';
+    }
+    btnHtml += '<button class="bambu-btn" onclick="openInBambu()">🖨 在 Bambu Studio 中打开</button></p>';
+
+    var promptPanel = document.getElementById('prompt-panel');
+    var promptContent = document.getElementById('prompt-content');
+    if (data.prompt && data.prompt.indexOf('规则引擎') === -1) {
+      promptPanel.style.display = 'block';
+      promptContent.textContent = data.prompt;
+    } else {
+      promptPanel.style.display = 'none';
+    }
+
+    if (data.explanations) {
+      var expHtml = '<div class="explanations"><h3>📖 参数说明</h3>';
+      for (var key in data.explanations) {
+        var detail = data.explanations[key];
+        if (!detail.reason && !detail.increase_effect && !detail.decrease_effect) continue;
+        expHtml += '<details class="exp-item"><summary>' + key + '</summary>';
+        if (detail.reason) expHtml += '<p><strong>理由:</strong> ' + detail.reason + '</p>';
+        if (detail.increase_effect) expHtml += '<p><strong>🔗 调大:</strong> ' + detail.increase_effect + '</p>';
+        if (detail.decrease_effect) expHtml += '<p><strong>🔙 调小:</strong> ' + detail.decrease_effect + '</p>';
+        expHtml += '</details>';
+      }
+      expHtml += '</div>';
+      resultArea.innerHTML += expHtml;
+    }
+  } catch (err) {
+    resultArea.innerHTML = '<div class="error">请求失败: ' + err.message + '</div>';
+  }
+});
+</script>
+
+<script defer src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+<script defer src="https://unpkg.com/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+<script defer src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script defer src="https://unpkg.com/three@0.128.0/examples/js/controls/TransformControls.js"></script>
+</body>
+</html>

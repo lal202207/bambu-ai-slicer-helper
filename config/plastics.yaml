@@ -1441,3 +1441,455 @@ plastics:
           threshold_angle: 50
           unit: "度"
           note: "标准支撑策略，新手不宜过多尝试无支撑"
+
+  # ============================================================
+  # TPU - 热塑性聚氨酯（柔性材料，减震/密封/保护套）
+  # ============================================================
+  TPU:
+    quality:
+      description: "打印质量优先 - TPU 柔性材料"
+      params:
+        layer_height:
+          base: 0.16
+          unit: "mm"
+          range: [0.12, 0.20]
+          note: "TPU 柔性材料推荐 0.16 平衡细节与可打印性"
+        line_width:
+          base: 0.45
+          unit: "mm"
+          range: [0.42, 0.50]
+          note: "略宽线宽改善柔性材料挤出稳定性"
+        wall_loops:
+          base: 3
+          unit: "层"
+          range: [2, 5]
+          note: "3 层壁保证柔性件弹性"
+        sparse_infill_density:
+          base: 10
+          unit: "%"
+          range: [5, 20]
+          note: "TPU 低填充即可，柔性本身提供减震"
+        top_shell_layers:
+          base: 4
+          unit: "层"
+          range: [3, 5]
+          note: "4 层顶壳避免柔性表面凹陷"
+        bottom_shell_layers:
+          base: 3
+          unit: "层"
+          range: [3, 5]
+          note: "3 层底壳保证底面平整"
+        sparse_infill_pattern:
+          base: "gyroid"
+          note: "gyroid 各向均匀支撑，柔性件不变形"
+        outer_wall_speed:
+          base: 25
+          unit: "mm/s"
+          range: [20, 40]
+          note: "TPU 外壁需极慢速，否则拉丝严重"
+        inner_wall_speed:
+          base: 40
+          unit: "mm/s"
+          range: [30, 60]
+          note: "TPU 内壁偏慢"
+        sparse_infill_speed:
+          base: 50
+          unit: "mm/s"
+          range: [40, 80]
+          note: "TPU 填充偏慢"
+        top_surface_speed:
+          base: 25
+          unit: "mm/s"
+          range: [20, 40]
+          note: "TPU 顶面极慢保光滑"
+        travel_speed:
+          base: 150
+          unit: "mm/s"
+          range: [100, 200]
+          note: "TPU 空移适中，过快易拉丝"
+        initial_layer_speed:
+          base: 15
+          unit: "mm/s"
+          range: [10, 20]
+          note: "TPU 首层慢保证附着"
+        bridge_speed:
+          base: 20
+          unit: "mm/s"
+          range: [15, 30]
+          note: "TPU 桥接慢防垂"
+        default_acceleration:
+          base: 1500
+          unit: "mm/s²"
+          range: [1000, 3000]
+          note: "TPU 低加速度防抖动"
+        support_type:
+          base: "normal"
+          note: "normal 支撑易从柔性件上去除"
+        nozzle_temperature:
+          base: 225
+          unit: "°C"
+          range: [215, 235]
+          note: "TPU 标准喷嘴温度"
+        bed_temperature:
+          base: 60
+          unit: "°C"
+          range: [50, 70]
+          note: "TPU 热床 60°C 防止翘边"
+        support:
+          enabled: "auto"
+          threshold_angle: 50
+          unit: "度"
+          note: "标准支撑阈值"
+
+    speed:
+      description: "打印速度优先 - TPU"
+      params:
+        layer_height:
+          base: 0.24
+          unit: "mm"
+          range: [0.20, 0.28]
+          note: "TPU 粗层高加快出件"
+        line_width:
+          base: 0.48
+          unit: "mm"
+          range: [0.45, 0.52]
+          note: "宽线减少走线"
+        wall_loops:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "最少壁层"
+        sparse_infill_density:
+          base: 8
+          unit: "%"
+          range: [5, 12]
+          note: "TPU 低填充"
+        top_shell_layers:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "最少顶壳"
+        bottom_shell_layers:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "最少底壳"
+        sparse_infill_pattern:
+          base: "grid"
+          note: "grid 最快"
+        outer_wall_speed:
+          base: 40
+          unit: "mm/s"
+          range: [30, 60]
+          note: "TPU 外壁偏快"
+        inner_wall_speed:
+          base: 60
+          unit: "mm/s"
+          range: [50, 80]
+          note: "TPU 内壁"
+        sparse_infill_speed:
+          base: 80
+          unit: "mm/s"
+          range: [60, 100]
+          note: "填充适中"
+        top_surface_speed:
+          base: 40
+          unit: "mm/s"
+          range: [30, 50]
+          note: "顶面中等"
+        travel_speed:
+          base: 200
+          unit: "mm/s"
+          range: [150, 250]
+          note: "空移略快"
+        initial_layer_speed:
+          base: 20
+          unit: "mm/s"
+          range: [15, 25]
+          note: "首层适中"
+        bridge_speed:
+          base: 25
+          unit: "mm/s"
+          range: [20, 30]
+          note: "桥接适中"
+        default_acceleration:
+          base: 2500
+          unit: "mm/s²"
+          range: [2000, 4000]
+          note: "中等加速度"
+        support_type:
+          base: "tree"
+          note: "tree 支撑快"
+        nozzle_temperature:
+          base: 230
+          unit: "°C"
+          range: [220, 240]
+          note: "略高温"
+        bed_temperature:
+          base: 60
+          unit: "°C"
+          range: [55, 70]
+          note: "热床不变"
+        support:
+          enabled: "auto"
+          threshold_angle: 60
+          unit: "度"
+          note: "放宽支撑"
+
+    strength:
+      description: "强度优先 - TPU"
+      params:
+        layer_height:
+          base: 0.16
+          unit: "mm"
+          range: [0.12, 0.20]
+          note: "适中层高"
+        wall_loops:
+          base: 4
+          unit: "层"
+          range: [3, 5]
+          note: "多层壁抗撕裂"
+        sparse_infill_density:
+          base: 20
+          unit: "%"
+          range: [15, 30]
+          note: "较高填充"
+        support:
+          enabled: "auto"
+          threshold_angle: 45
+          unit: "度"
+          note: "保守支撑"
+
+    material:
+      description: "省料优先 - TPU"
+      params:
+        layer_height:
+          base: 0.24
+          unit: "mm"
+          range: [0.20, 0.28]
+          note: "粗层高省料"
+        wall_loops:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "最少壁层省料"
+        sparse_infill_density:
+          base: 5
+          unit: "%"
+          range: [3, 8]
+          note: "极低填充省料"
+        support:
+          enabled: "auto"
+          threshold_angle: 65
+          unit: "度"
+          note: "严格限制支撑"
+
+    beginner:
+      description: "新手友好 - TPU 柔性材料"
+      params:
+        layer_height:
+          base: 0.20
+          unit: "mm"
+          range: [0.16, 0.24]
+          note: "标准层高防失败"
+        wall_loops:
+          base: 3
+          unit: "层"
+          range: [2, 4]
+          note: "三层壁保稳定"
+        sparse_infill_density:
+          base: 12
+          unit: "%"
+          range: [8, 18]
+          note: "适量填充"
+        outer_wall_speed:
+          base: 20
+          unit: "mm/s"
+          range: [15, 30]
+          note: "外壁慢防拉丝"
+        nozzle_temperature:
+          base: 220
+          unit: "°C"
+          range: [215, 230]
+          note: "TPU 保守温"
+        bed_temperature:
+          base: 60
+          unit: "°C"
+          range: [55, 70]
+          note: "热床标准"
+        support:
+          enabled: "auto"
+          threshold_angle: 55
+          unit: "度"
+          note: "中性支撑策略"
+
+  PC:
+    quality:
+      description: "打印质量优先 - PC"
+      params:
+        nozzle_temperature:
+          base: 275
+          unit: "°C"
+          range: [260, 290]
+          note: "PC 高温打印"
+        bed_temperature:
+          base: 100
+          unit: "°C"
+          range: [95, 110]
+          note: "PC 热床 100°C"
+        support:
+          enabled: "auto"
+          threshold_angle: 45
+          unit: "度"
+          note: "保守支撑"
+
+    speed:
+      description: "打印速度优先 - PC"
+      params:
+        layer_height:
+          base: 0.24
+          unit: "mm"
+          range: [0.20, 0.28]
+          note: "粗层高加快打印"
+        wall_loops:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "最少壁层"
+        sparse_infill_density:
+          base: 10
+          unit: "%"
+          range: [5, 15]
+          note: "低填充"
+        outer_wall_speed:
+          base: 120
+          unit: "mm/s"
+          range: [80, 160]
+          note: "PC 外壁适中"
+        nozzle_temperature:
+          base: 280
+          unit: "°C"
+          range: [270, 295]
+          note: "PC 高速略高温"
+        bed_temperature:
+          base: 100
+          unit: "°C"
+          range: [95, 110]
+          note: "热床不变"
+        support:
+          enabled: "auto"
+          threshold_angle: 60
+          unit: "度"
+          note: "放宽支撑"
+
+    strength:
+      description: "强度优先 - PC"
+      params:
+        layer_height:
+          base: 0.16
+          unit: "mm"
+          range: [0.12, 0.20]
+          note: "适中层高保强度"
+        wall_loops:
+          base: 6
+          unit: "层"
+          range: [4, 8]
+          note: "多层壁极致强度"
+        sparse_infill_density:
+          base: 35
+          unit: "%"
+          range: [25, 50]
+          note: "高填充保强度"
+        outer_wall_speed:
+          base: 50
+          unit: "mm/s"
+          range: [30, 80]
+          note: "外壁慢保强度"
+        nozzle_temperature:
+          base: 280
+          unit: "°C"
+          range: [270, 295]
+          note: "PC 高温保层间结合"
+        bed_temperature:
+          base: 105
+          unit: "°C"
+          range: [100, 115]
+          note: "PC 高温防翘"
+        support:
+          enabled: "auto"
+          threshold_angle: 40
+          unit: "度"
+          note: "保守支撑"
+
+    material:
+      description: "省料优先 - PC"
+      params:
+        layer_height:
+          base: 0.24
+          unit: "mm"
+          range: [0.20, 0.28]
+          note: "粗层高省料"
+        wall_loops:
+          base: 2
+          unit: "层"
+          range: [2, 3]
+          note: "最少壁层省料"
+        sparse_infill_density:
+          base: 5
+          unit: "%"
+          range: [3, 10]
+          note: "极低填充省料"
+        nozzle_temperature:
+          base: 270
+          unit: "°C"
+          range: [260, 280]
+          note: "PC 标准温"
+        bed_temperature:
+          base: 95
+          unit: "°C"
+          range: [90, 100]
+          note: "略降低节能"
+        support:
+          enabled: "auto"
+          threshold_angle: 65
+          unit: "度"
+          note: "严格限制支撑"
+
+    beginner:
+      description: "新手友好 - PC"
+      params:
+        layer_height:
+          base: 0.20
+          unit: "mm"
+          range: [0.16, 0.24]
+          note: "标准层高防失败"
+        wall_loops:
+          base: 4
+          unit: "层"
+          range: [3, 5]
+          note: "四层壁保稳定"
+        sparse_infill_density:
+          base: 20
+          unit: "%"
+          range: [15, 25]
+          note: "适量填充"
+        outer_wall_speed:
+          base: 40
+          unit: "mm/s"
+          range: [30, 60]
+          note: "外壁慢防翘"
+        nozzle_temperature:
+          base: 270
+          unit: "°C"
+          range: [260, 280]
+          note: "PC 保守温"
+        bed_temperature:
+          base: 100
+          unit: "°C"
+          range: [95, 110]
+          note: "热床标准防翘"
+        support:
+          enabled: "auto"
+          threshold_angle: 50
+          unit: "度"
+          note: "标准支撑策略"

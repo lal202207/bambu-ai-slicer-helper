@@ -50,7 +50,7 @@ def auto_orient(stl_path: str, output_path: str) -> dict:
     Returns:
         dict: {dimensions: [x,y,z], volume, surface_area}
     """
-    mesh = trimesh.load_mesh(stl_path)
+    mesh = trimesh.load_mesh(stl_path, process=False)
     if mesh is None or not isinstance(mesh, trimesh.Trimesh):
         raise ValueError(f"无法加载 STL 文件: {stl_path}")
 
@@ -88,7 +88,7 @@ def analyze(stl_path: str) -> ModelFeatures:
         ValueError: 文件不是有效的 STL 格式
     """
     try:
-        mesh = trimesh.load_mesh(stl_path)
+        mesh = trimesh.load_mesh(stl_path, process=False)
     except ValueError as e:
         raise FileNotFoundError(f"STL 文件不存在或无法读取: {stl_path}") from e
     if mesh is None or not isinstance(mesh, trimesh.Trimesh):

@@ -10,8 +10,13 @@
 
 <div class="container">
   <header>
-    <h1>🖨 Bambu AI Slicer Helper</h1>
-    <p class="subtitle">上传 STL → 自由摆盘 → 推荐参数</p>
+    <div class="header-top">
+      <div>
+        <h1>🖨 <span data-i18n="app.title">Bambu AI Slicer Helper</span></h1>
+        <p class="subtitle" data-i18n="app.subtitle">上传 STL → 自由摆盘 → 推荐参数</p>
+      </div>
+      <button id="lang-switch" class="lang-btn" onclick="toggleLang()" data-i18n="lang.switch">English</button>
+    </div>
   </header>
 
   <!-- 阶段1：上传 -->
@@ -325,5 +330,25 @@ document.getElementById('recommend-form').addEventListener('submit', async funct
 <script defer src="https://unpkg.com/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
 <script defer src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script defer src="https://unpkg.com/three@0.128.0/examples/js/controls/TransformControls.js"></script>
+<script>
+var currentLang = localStorage.getItem('lang') || 'zh';
+var i18nData = {};
+function loadI18n(lang) {
+  fetch('/i18n/' + lang + '.json').then(r => r.json()).then(data => {
+    i18nData = data; applyI18n();
+    localStorage.setItem('lang', lang); currentLang = lang;
+  });
+}
+function applyI18n() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    var key = el.getAttribute('data-i18n');
+    if (i18nData[key]) el.textContent = i18nData[key];
+  });
+}
+function toggleLang() {
+  loadI18n(currentLang === 'zh' ? 'en' : 'zh');
+}
+loadI18n(currentLang);
+</script>
 </body>
 </html>

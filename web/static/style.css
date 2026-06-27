@@ -467,3 +467,7 @@ button[type="submit"]:hover {
 .bambu-btn:hover {
   background: #e09515;
 }
+
+/* i18n */
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.lang-btn{background:var(--accent);color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;white-space:nowrap;}

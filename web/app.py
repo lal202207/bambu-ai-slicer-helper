@@ -219,3 +219,15 @@ updated_time = 0
 "
                    f"打开后直接切片即可使用推荐参数",
     })
+
+import json
+
+I18N_DIR = BASE_DIR / "static" / "i18n"
+
+
+@app.get("/i18n/{lang}.json")
+async def i18n(lang: str = "zh"):
+    path = I18N_DIR / f"{lang}.json"
+    if not path.exists():
+        path = I18N_DIR / "zh.json"
+    return JSONResponse(json.loads(path.read_text(encoding="utf-8")))

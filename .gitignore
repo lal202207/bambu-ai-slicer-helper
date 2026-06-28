@@ -9,10 +9,8 @@ build/
 # Test cache
 .pytest_cache/
 
-# Environment
-.env
+# Environment (template only — actual key removed)
 .env.local
-.env.example
 
 # Uploads & generated files
 web/static/uploads/

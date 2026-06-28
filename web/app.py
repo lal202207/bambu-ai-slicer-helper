@@ -91,6 +91,7 @@ async def preview(stl: UploadFile):
     except Exception as e:
         return JSONResponse({"error": f"处理失败: {e}"}, status_code=400)
 
+
 @app.post("/recommend")
 async def recommend(
     stl_id: str = Form(...),
@@ -101,23 +102,30 @@ async def recommend(
     api_base_url: str = Form(""),
     api_model: str = Form(""),
 ):
+    """分析已摆正的模型并推荐参数。"""
     oriented_path = os.path.join(str(UPLOADS_DIR), f"{stl_id}.stl")
     raw_3mf = os.path.join(str(UPLOADS_DIR), f"raw_{stl_id}.3mf")
     has_3mf = os.path.exists(raw_3mf)
+
     if not os.path.exists(oriented_path):
         return JSONResponse({"error": "模型未找到，请重新上传"}, status_code=400)
+
     api_config = None
     if use_ai and api_key:
         api_config = {"api_key": api_key, "base_url": api_base_url or None, "model": api_model or None}
+
     try:
         target_enum = OptimizationTarget(target)
         rec = generate(oriented_path, material, target_enum, use_ai=use_ai, api_config=api_config)
+
         config_filename = f"{stl_id}_config.json"
         config_path = os.path.join(str(UPLOADS_DIR), config_filename)
         export_to_json(rec, config_path)
+
         html_output = format_recommendation(rec)
         stl_url = f"/static/uploads/{stl_id}.stl"
         config_url = f"/static/uploads/{config_filename}"
+
         raw_settings = {}
         modified_3mf_url = None
         if has_3mf:
@@ -128,20 +136,26 @@ async def recommend(
             modified_3mf = os.path.join(str(UPLOADS_DIR), f"{stl_id}_recommended.3mf")
             inject_settings(raw_3mf, new_settings, modified_3mf)
             modified_3mf_url = f"/static/uploads/{stl_id}_recommended.3mf"
+
         if use_ai:
             sys_prompt = get_system_prompt(target_enum)
             user_prompt = build_user_prompt(rec.model, rec.material, target_enum)
-            prompt_text = sys_prompt + "
-
----
-
-" + user_prompt
+            prompt_text = sys_prompt + "\n\n---\n\n" + user_prompt
         else:
             prompt_text = "（使用规则引擎，未调用 AI）"
+
         explanations_ser = {}
         for key, detail in rec.params.explanations.items():
             explanations_ser[key] = {"reason": detail.reason, "increase_effect": detail.increase_effect, "decrease_effect": detail.decrease_effect}
-        return JSONResponse({"stl_url": stl_url, "config_url": config_url, "modified_3mf_url": modified_3mf_url, "html": html_output, "prompt": prompt_text, "explanations": explanations_ser})
+
+        return JSONResponse({
+            "stl_url": stl_url,
+            "config_url": config_url,
+            "modified_3mf_url": modified_3mf_url,
+            "html": html_output,
+            "prompt": prompt_text,
+            "explanations": explanations_ser,
+        })
     except Exception as e:
         return JSONResponse({"error": f"处理失败: {e}"}, status_code=400)
 
@@ -151,6 +165,7 @@ async def open_in_bambu(
     stl_id: str = Form(...),
     stl_filename: str = Form(""),
 ):
+    """将推荐配置导入 Bambu Studio 并打开模型。"""
     oriented_path = os.path.join(str(UPLOADS_DIR), f"{stl_id}.stl")
     config_abs = os.path.join(str(UPLOADS_DIR), f"{stl_id}_config.json")
     modified_3mf = os.path.join(str(UPLOADS_DIR), f"{stl_id}_recommended.3mf")
@@ -180,53 +195,39 @@ async def open_in_bambu(
         with open(os.path.join(bs_process_dir, f"{profile_name}.json"), "w", encoding="utf-8") as f:
             json.dump(bs_config, f, indent=2, ensure_ascii=False)
         with open(os.path.join(bs_process_dir, f"{profile_name}.info"), "w", encoding="utf-8") as f:
-            f.write(f"sync_info = 
-user_id = {bs_user_id}
-setting_id = {setting_id}
-base_id = AI_BASE
-updated_time = 0
-")
+            f.write(f"sync_info = \r\nuser_id = {bs_user_id}\r\nsetting_id = {setting_id}\r\nbase_id = AI_BASE\r\nupdated_time = 0\r\n")
     else:
         profile_name = "AI Recommended"
     desktop = os.path.join(os.path.expanduser("~"), "Desktop")
     display_name = stl_filename or "模型"
     bat_content = (
-        f"@echo off
-"
-        f"echo 正在 Bambu Studio 中打开: {display_name}
-"
-        f"echo 已导入配置: {profile_name}
-"
-        f"echo • 如果是 .3mf 文件，参数已嵌入，直接切片即可
-"
-        f"echo • 在右侧「工艺」下拉菜单也可选择该配置
-"
-        f'start "" "{BAMBU_STUDIO_PATH}" "{open_path}"
-'
-        f"echo 完成
-"
-        f"pause
-"
+        f"@echo off\r\n"
+        f"echo 正在 Bambu Studio 中打开: {display_name}\r\n"
+        f"echo 已导入配置: {profile_name}\r\n"
+        f"echo • 如果是 .3mf 文件，参数已嵌入，直接切片即可\r\n"
+        f"echo • 在右侧「工艺」下拉菜单也可选择该配置\r\n"
+        f'start "" "{BAMBU_STUDIO_PATH}" "{open_path}"\r\n'
+        f"echo 完成\r\n"
+        f"pause\r\n"
     )
     bat_path = os.path.join(desktop, "在BambuStudio中打开.bat")
     with open(bat_path, "w", encoding="utf-8") as f:
         f.write(bat_content)
     return JSONResponse({
         "bat_path": bat_path,
-        "message": f"已就绪！{display_type}
-"
-                   f"配置「{profile_name}」已导入 Bambu Studio
-"
+        "message": f"已就绪！{display_type}\n"
+                   f"配置「{profile_name}」已导入 Bambu Studio\n"
                    f"打开后直接切片即可使用推荐参数",
     })
 
-import json
 
+# i18n API
 I18N_DIR = BASE_DIR / "static" / "i18n"
 
 
 @app.get("/i18n/{lang}.json")
 async def i18n(lang: str = "zh"):
+    """返回指定语言的翻译 JSON。"""
     path = I18N_DIR / f"{lang}.json"
     if not path.exists():
         path = I18N_DIR / "zh.json"
